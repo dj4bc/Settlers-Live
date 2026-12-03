@@ -5,6 +5,8 @@ window.CLUB_CONFIG = {
   clubShort: 'Settlers',          // how our teams are labelled, e.g. "Settlers 1 Green"
   orgName: 'Barossa Valley Basketball',
   seasonLabel: '2026/27 season',
+  // Welcome card for first-time visitors (top of Game day). Both lines are optional.
+  welcome: { title: 'Welcome to Settlers Live', intro: 'Every Barossa Settlers game, score and venue in one place.' },
   statsLabel: 'tournament',       // heading on team pages: "Player stats · tournament"
   apiBase: 'https://api-basketball.squadi.com',
   orgKey: 'c5f5cbe6-a575-4514-a3a6-f37128456e37', // BVABA on BasketballConnect (for "official fixture" links)
