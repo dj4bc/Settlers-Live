@@ -494,7 +494,7 @@
     const upcoming = games.filter((g) => g.status === 'upcoming');
     // Finals with no score recorded (shown as N/R) are left out here; they still show in Results.
     const recent = games.filter((g) => g.status === 'final' && !justDone(g) && !noResult(g)).reverse();
-    let html = eventCards();
+    let html = welcomeCard() + eventCards();
 
     const mine = myTeamIds().filter((id) => DATA.teams.has(id)).map((id) => DATA.teams.get(id)).sort(teamSort);
     if (mine.length) {
@@ -1702,6 +1702,58 @@
   app.addEventListener('click', onSortHeader);
   app.addEventListener('keydown', onSortHeader);
 
+  /* ---------- welcome card for first-time visitors ---------- */
+  // Shown at the top of Game day for people who have never used the site on this phone. Gone for good
+  // after Got it / ✕ / Find my team, and after WELCOME_VISITS visits if they just ignore it. Never shown
+  // to anyone with My teams or alerts saved, anyone who used the site before it existed (any other
+  // settlers.* key on the phone), or from the home screen icon. Text comes from CFG.welcome so each
+  // club's site can word it its own way.
+  const STORE_WELCOME = 'settlers.welcome';
+  const WELCOME_VISITS = 2;
+  const WELCOME_RETURNING = (() => { try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('settlers.') === 0 && k !== STORE_WELCOME) return true; } } catch (e) { /* ignore */ } return false; })();
+  const welcomeSeen = (() => { const v = store.get(STORE_WELCOME); if (v === 'done' || WELCOME_RETURNING) return 'done'; const n = (parseInt(v || '0', 10) || 0) + 1; store.set(STORE_WELCOME, n > WELCOME_VISITS ? 'done' : String(n)); return n > WELCOME_VISITS ? 'done' : n; })();
+  let welcomeOn = false;
+  function welcomeWanted() {
+    return welcomeSeen !== 'done' && store.get(STORE_WELCOME) !== 'done' && !isStandalone() && !myTeamIds().length && !bellIds().length;
+  }
+  function welcomeCard() {
+    welcomeOn = welcomeWanted();
+    if (!welcomeOn) return '';
+    const W = CFG.welcome || {};
+    const STAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z"></path></svg>';
+    const SEARCH = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>';
+    const LIVE = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="6" fill="currentColor"></circle><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2" opacity=".4"></circle></svg>';
+    const TROPHY = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"></path><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"></path></svg>';
+    const PHONE = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"></rect><path d="M11 18h2"></path></svg>';
+    const tip = (ico, html) => '<li><span class="wel-ico" aria-hidden="true">' + ico + '</span><span>' + html + '</span></li>';
+    const carnival = MULTI;
+    const canInstall = !!installPrompt || isIOS() || isAndroid();
+    const tips = [
+      tip(SEARCH, '<b>Find your team</b> on the Teams tab'),
+      tip(STAR, '<b>Add to my teams</b> and its games show first here'),
+      tip(LIVE, '<b>Live games</b> show the score' + (CFG.foulsBase ? ', fouls and the worm' : '') + '. Tap ' + BELL(false) + ' for alerts'),
+      carnival ? tip(TROPHY, '<b>Other tournaments</b>: tap the event name at the top to switch') : ''
+    ].join('');
+    const install = canInstall
+      ? '<div class="wel-a2hs"><span>' + (inAppName() ? 'Open it in ' + browserName() + ', then add it to your home screen like an app.' : 'Add it to your home screen and open it like an app.') + '</span>' +
+        '<button type="button" class="wel-a2hs-go" data-install>' + (inAppName() ? COMPASS + 'Open in ' + browserName() : PHONE + 'Add to home screen') + '</button></div>'
+      : '';
+    return '<section class="welcome" aria-label="Welcome">' +
+      '<button type="button" class="wel-x" data-welcome-done aria-label="Close welcome">✕</button>' +
+      '<h2>' + esc(W.title || 'Welcome to ' + SITE_NAME) + '</h2>' +
+      '<p class="wel-intro">' + esc(W.intro || 'Every game, score and venue in one place.') + '</p>' +
+      '<ul class="wel-tips">' + tips + '</ul>' + install +
+      '<div class="wel-btns"><a class="wel-go" href="#/teams" data-welcome-done>Find my team</a><button type="button" class="wel-ok" data-welcome-done>Got it</button></div></section>';
+  }
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-welcome-done]');
+    if (!t) return;
+    store.set(STORE_WELCOME, 'done');
+    welcomeOn = false;
+    const c = app.querySelector('.welcome');
+    if (c && t.tagName !== 'A') { c.remove(); route(); }
+  });
+
   /* ---------- add to home screen ---------- */
   // Android/desktop Chrome hand us an install prompt; iPhone needs the Share > Add to Home Screen steps.
   const SITE_NAME = CFG.siteName;
@@ -1733,7 +1785,7 @@
     toast(ok ? '<span>Link copied. Open ' + browserName() + ' and paste it in the address bar.</span>' : '<span>Couldn\'t copy. The link is ' + esc(url) + '</span>');
   }
   function installBanner() {
-    if (isStandalone()) return '';
+    if (isStandalone() || welcomeOn) return '';
     const later = parseInt(store.get(STORE_A2HS) || '0', 10);
     if (later && Date.now() - later < 30 * 864e5) return '';
     if (!installPrompt && !isIOS() && !isAndroid()) return '';
