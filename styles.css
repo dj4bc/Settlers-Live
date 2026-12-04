@@ -37,7 +37,12 @@ button { font-family: inherit; }
 .wrap { max-width: 1200px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 
 /* Header */
-.site-header { background: var(--blue); color: #fff; padding-top: env(safe-area-inset-top, 0px); } /* header runs under the iPhone status bar (black-translucent) */
+/* --top-gap: blue kept clear above the header.
+   iPhone: the status-bar inset plus 12px more (only when there is an inset), so the header clears iOS's status-bar blur.
+   Android home-screen app: draws under the status bar but reports no inset, so a fixed 40px (inline script in index.html adds .android). */
+:root { --top-gap: calc(env(safe-area-inset-top, 0px) + min(12px, env(safe-area-inset-top, 0px))); }
+@media (display-mode: standalone), (display-mode: fullscreen) { html.android { --top-gap: max(env(safe-area-inset-top, 0px), 40px); } }
+.site-header { background: var(--blue); color: #fff; padding-top: var(--top-gap); } /* header runs under the iPhone status bar (black-translucent) */
 .header-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 12px; padding-bottom: 0; }
 .brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; flex-grow: 1; padding-bottom: 10px; }
 .brand:hover { color: #fff; }
