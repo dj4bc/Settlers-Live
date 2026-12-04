@@ -69,7 +69,7 @@ window.CLUB_CONFIG = {
 // never touch the prod scraper or alert real families. Prod (GitHub Pages) is unaffected.
 (function () {
   var h = location.hostname;
-  if (!/-dev\.adamforb\.es$|\.pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(h)) return;
+  if (!/-dev\.adamforb\.es$|-dev\.pages\.dev$|^localhost$|^127\.0\.0\.1$/.test(h)) return;
   var c = window.CLUB_CONFIG;
   c.env = 'dev';
   c.foulsBase = 'https://devfouls.adamforb.es';
