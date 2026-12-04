@@ -24,8 +24,8 @@
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.4; }
+html { -webkit-text-size-adjust: 100%; background: var(--blue); } /* iOS tints the top bar from the page edge colour */
+body { margin: 0; min-height: 100vh; min-height: 100dvh; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.4; }
 a { color: var(--blue); }
 a:hover { color: var(--navy); }
 button { font-family: inherit; }
@@ -37,7 +37,7 @@ button { font-family: inherit; }
 .wrap { max-width: 1200px; margin: 0 auto; padding-left: 16px; padding-right: 16px; }
 
 /* Header */
-.site-header { background: var(--blue); color: #fff; }
+.site-header { background: var(--blue); color: #fff; padding-top: env(safe-area-inset-top, 0px); } /* header runs under the iPhone status bar (black-translucent) */
 .header-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-top: 12px; padding-bottom: 0; }
 .brand { display: flex; align-items: center; gap: 12px; color: #fff; text-decoration: none; flex-grow: 1; padding-bottom: 10px; }
 .brand:hover { color: #fff; }
